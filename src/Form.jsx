@@ -8,26 +8,70 @@ function Form() {
     gender: "",
     subject: "",
     about: "",
-    password:"",
+    password: "",
     confirmPassword: "",
   });
 
-  
+  const [error, setError] = useState({});
 
   const handleChange = (e) => {
     console.log(e.target.name);
     console.log(e.target.value);
     setValues({ ...values, [e.target.name]: e.target.value });
+    setError({...error , [error.firstname ] : ""})
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if(values.password !== values.confirmPassword){
-      alert("The password Does not Match ... please confirm correct password");
+
+    let newErrors = {};
+
+    if (values.firstname === "" ) {
+      newErrors.firstname = "Please Enter Your First Name";
+    }else if 
+      (values.firstname.length < 3) {
+        newErrors.firstname = "filled atleast 3 character";
+      }
+    
+
+    if (values.lastname === "") {
+      newErrors.lastname = "Please Enter Your Last Name";
+    }
+
+    if (!values.email.includes("@")) {
+      newErrors.email = "Please Enter Correct Email";
+    }
+
+    if (!values.gender) {
+      newErrors.gender = "Please Select Your Gender";
+    }
+
+    if (values.subject === "") {
+      newErrors.subject = "Please Select a Hobby";
+    }
+
+    if (values.password === "") {
+      newErrors.password = "Please Add Password";
+    } else if (values.password.length < 6) {
+      newErrors.password = "Password must be at least 6 characters";
+    }
+
+    if(values.confirmPassword === "") {
+      newErrors.confirmPassword = "please Match Confirm Password";
+    }
+
+    else if (values.password !== values.confirmPassword) {
+      newErrors.confirmPassword = "Passwords do not match";
+    }
+
+    setError(newErrors);
+
+    if (Object.keys(newErrors).length > 0) {
       return;
     }
 
     console.log(values);
+    alert("Form Submitted Successfully");
     resetFn();
   };
 
@@ -56,14 +100,18 @@ function Form() {
             First Name*
           </label>
           <input
-            className="border p-2 rounded-md focus:outline-blue-500"
+            className={`border p-2 rounded-md focus:outline-blue-500 ${
+              error.firstname ? "border-red-500" : "border-gray-300"
+            }`}
             type="text"
             placeholder="Enter First Name"
             name="firstname"
             value={values.firstname}
             onChange={handleChange}
-            required
           />
+          {error.firstname && (
+            <p className="text-red-500 text-sm mt-1">{error.firstname}</p>
+          )}
         </div>
 
         <div className="flex flex-col">
@@ -71,14 +119,14 @@ function Form() {
             Last Name*
           </label>
           <input
-            className="border p-2 rounded-md focus:outline-blue-500"
+            className={`border p-2 rounded-md focus:outline-blue-500 ${error.lastname? "border-red-500" : "border-gray-300"}`}
             type="text"
             placeholder="Enter Last Name"
             name="lastname"
             value={values.lastname}
             onChange={handleChange}
-            required
           />
+          {error.lastname && (<p className="text-red-500 text-sm mt-1">{error.lastname}</p>)}
         </div>
 
         <div className="flex flex-col">
@@ -86,14 +134,14 @@ function Form() {
             Email*
           </label>
           <input
-            className="border p-2 rounded-md focus:outline-blue-500"
-            type="email"
+            className={`border p-2 rounded-md focus:outline-blue-500 ${error.email? "border-red-500" : "border-gray-300"}`}
+            type="text"
             placeholder="Enter Email"
             onChange={handleChange}
             name="email"
             value={values.email}
-            required
           />
+          {error.email && (<p className="text-red-500 text-sm mt-1">{error.email}</p>)}
         </div>
 
         <div className="flex flex-col">
@@ -105,29 +153,36 @@ function Form() {
               <input
                 type="radio"
                 name="gender"
+                value="Male"
+                checked={values.gender === "Male"}
                 className="mr-1"
                 onChange={handleChange}
-              />{" "}
+              />
               Male
             </label>
             <label>
               <input
                 type="radio"
                 name="gender"
+                value="Female"
+                checked={values.gender === "Female"}
                 className="mr-1"
                 onChange={handleChange}
-              />{" "}
+              />
               Female
             </label>
             <label>
               <input
                 type="radio"
                 name="gender"
+                value="others"
+                checked={values.gender === "others"}
                 className="mr-1"
                 onChange={handleChange}
-              />{" "}
+              />
               Others
             </label>
+            {error.gender && (<p className=" text-red-500 text-sm mt-1">{error.gender}</p>)}
           </div>
         </div>
 
@@ -136,17 +191,17 @@ function Form() {
             Hobbies
           </label>
           <select
-            className="border p-2 rounded-md bg-white"
+            className={`border p-2 rounded-md bg-white ${error.subject? "border-red-500" : "border-gray-300"}`}
             name="subject"
             value={values.subject}
             onChange={handleChange}
-            required
           >
             <option>Please select your Hobbies</option>
             <option value="frontend">Frontend Developer</option>
             <option value="backend">Backend Developer</option>
             <option value="ai">AI Developer</option>
           </select>
+          {error.subject && <p className="text-sm text-red-500 mt-1">{error.subject}</p>}
         </div>
 
         <div className="flex flex-col">
@@ -168,16 +223,14 @@ function Form() {
             Password*
           </label>
           <input
-            className="border p-2 rounded-md focus:outline-blue-500"
+            className={`border p-2 rounded-md focus:outline-blue-500 ${error.password ? "border-red-500" : "border-gray-300"}`}
             type="password"
             placeholder="Enter Password"
             onChange={handleChange}
             name="password"
             value={values.password}
-            required
           />
-
-        
+          {error.password && <p className="text-red-500 text-sm mt-1">{error.password}</p>}
         </div>
 
         <div className="flex flex-col">
@@ -185,15 +238,15 @@ function Form() {
             Confirm Password*
           </label>
           <input
-            className="border p-2 rounded-md focus:outline-blue-500"
+            className={`border p-2 rounded-md focus:outline-blue-500 ${error.confirmPassword ? "border-red-500" : "border-gray-300"}`}
             type="password"
             placeholder="Enter Password"
             onChange={handleChange}
             name="confirmPassword"
             value={values.confirmPassword}
-            required
           />
-          </div>
+          {error.confirmPassword && <p className="text-red-500 text-sm mt-1">{error.confirmPassword}</p>}
+        </div>
 
         <div className="flex gap-4 mt-4">
           <button
